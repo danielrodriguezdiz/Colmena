@@ -2,6 +2,10 @@
 
 Sistema multiagente de **sesiones reales de Claude Code**. Funciona con tu suscripción Pro/Max, sin clave de API.
 
+![Una colmena trabajando: el orquestador reparte el encargo, los grupos hablan entre sí, se aprueba un permiso y llega el resultado](docs/img/colmena-en-vivo.gif)
+
+<sub>Vista en vivo de una colmena de 11 agentes que prepara un informe de viabilidad (es la demostración que trae la propia web, `index.html?demo`; el vídeo va a doble velocidad).</sub>
+
 ## Misión
 
 Colmena sirve para coordinar grupos de agentes de IA a partir de un orquestador. Tú describes lo que quieres conseguir y el orquestador decide cómo organizar el trabajo: qué grupos hacen falta, quién representa a cada uno, cuántos agentes tiene cada grupo y con qué recursos trabaja cada agente (modelo, skills, herramientas y carpetas donde puede escribir).
@@ -32,6 +36,8 @@ Le das un plan a un **orquestador** y él diseña la organización:
 - una **pizarra común** dividida en secciones con permisos de lectura y escritura.
 
 Todo se ve en directo en una visualización web: burbujas por grupo, mensajes viajando por los canales, nodos que laten mientras piensan y una pizarra que se va llenando.
+
+<img src="docs/img/vista-en-vivo.png" alt="Vista en vivo: cuatro grupos en hexágonos alrededor del orquestador, con el chat a la derecha" width="720">
 
 ```
                          Usuario
@@ -71,6 +77,12 @@ Abre **Colmena** (doble clic en el acceso directo o en `Colmena.bat`). Se abre e
 - En **Ajustes**: tamaño máximo, sesiones a la vez, modelo del orquestador, qué hacer con los permisos y el modo **Ensayo** (Claude simulado, sin gastar cuota).
 - **Lanzar colmena** (o Ctrl + Enter) te lleva a la vista en vivo.
 
+<img src="docs/img/inicio.png" alt="Página de inicio con el objetivo escrito y los ajustes desplegados" width="720">
+
+Así queda una ejecución completa en modo Ensayo, desde que se escribe el objetivo hasta que el orquestador entrega:
+
+![Escribir el objetivo, activar Ensayo, lanzar la colmena y aprobar un permiso](docs/img/lanzar-colmena.gif)
+
 En la vista en vivo:
 
 - **Chat**: hablas con el orquestador y respondes a las solicitudes de permiso.
@@ -78,6 +90,16 @@ En la vista en vivo:
 - Cada colmena tiene un **título** breve que pone el orquestador al empezar; haz doble clic sobre él para cambiarlo.
 - **Detener / Retomar** arriba a la derecha. Si escribes a una colmena parada, se retoma sola para atenderte.
 - El logotipo te devuelve al inicio, donde están **tus colmenas** anteriores para abrirlas o retomarlas.
+
+| Pizarra | Nodo |
+|---|---|
+| ![Pestaña Pizarra con las secciones Global y Datos y sus permisos](docs/img/pizarra.png) | ![Ficha del nodo inv_tecnico: misión, modelo, herramientas y con quién puede hablar](docs/img/nodo.png) |
+| **Actividad** | **Consumo** |
+| ![Pestaña Actividad con mensajes entre grupos, enlaces directos y escrituras en la pizarra](docs/img/actividad.png) | ![Pestaña Consumo con tokens por agente y por equipo y el porcentaje de relecturas](docs/img/consumo.png) |
+
+Cuando el orquestador termina, el entregable aparece en **Resultado**:
+
+<img src="docs/img/resultado.png" alt="Pestaña Resultado con el informe final" width="720">
 
 Deja abierta la ventanita de Colmena (se abre minimizada) mientras trabajes; si vuelves a hacer doble clic con Colmena ya abierta, solo se abre el navegador. Las colmenas se guardan en `ejecuciones/` junto a Colmena.
 
@@ -123,6 +145,7 @@ La colmena usa **las mismas skills que tu Claude Code**: las tuyas (`~/.claude/s
 - El **orquestador tiene todas las herramientas** de una sesión normal de Claude Code: archivos, terminal, web, notebooks, subagentes…
 - Puede **dar a cada nodo las que quiera**: nombres (`Bash`, `WebFetch`…), reglas finas (`Bash(npm test:*)`, `Edit(src/**)`) o `default` para todas. También puede cambiarlas sobre la marcha (`otorgar_herramientas`).
 - Lo asignado va **preaprobado**. Cuando un nodo intenta algo que no lo está —escribir fuera de su zona, un comando no cubierto por su regla, archivos fuera del proyecto— **Colmena te lo pregunta**: aparece en el Chat como solicitud del orquestador con botones **Permitir / Siempre / Denegar**, y también en la terminal. El nodo espera tu respuesta (10 min por defecto, `--espera-permiso`); sin respuesta, se deniega.
+  <img src="docs/img/permiso.png" alt="Solicitud de permiso en el chat: dat_calc quiere ejecutar pip install pandas matplotlib" width="340">
 - «Siempre» deja ese tipo de herramienta aprobada para ese nodo el resto de la ejecución.
 - Desde la terminal: `python -m colmena --responder ejecuciones\<fecha> <número> si|siempre|no`
 - Si prefieres que nunca pregunte y se deniegue directamente: `--permisos denegar`.
