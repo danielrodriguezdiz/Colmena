@@ -56,6 +56,9 @@ def esperados(con, rep):
 
 
 def main():
+    # El motor lee y escribe UTF-8; en Windows la consola usa cp1252 y rompe los acentos.
+    sys.stdin.reconfigure(encoding="utf-8")
+    sys.stdout.reconfigure(encoding="utf-8")
     args = sys.argv[1:]
     cfg = json.load(open(args[args.index("--mcp-config") + 1]))
     env = cfg["mcpServers"]["colmena"]["env"]
