@@ -1,0 +1,13 @@
+# Entorno y cachés
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Datos locales de cada usuario
+ejecuciones/
+biblioteca/
+
+.env

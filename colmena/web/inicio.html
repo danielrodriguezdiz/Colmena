@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Colmena</title>
+<link rel="icon" href="/colmena.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --papel:#0D1011; --superficie:#111516; --blanco:#161B1C; --tinta:#E8E2D4; --gris:#8F938C; --gris-claro:#5E6460;
+  --linea:rgba(232,226,212,.14); --cobalto:#FF6A2B; --cobalto-hondo:#FF8247; --ambar:#FFD23F; --rojo:#FF4F4F; --verde:#6FC8B8;
+  --violeta:#FF6A2B; --laton:#D9A441; --chaflan:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,9px 100%,0 calc(100% - 9px));
+  --radio:10px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--papel);color:var(--tinta);font:15px/1.5 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--cobalto);outline-offset:2px}
+a{color:inherit}
+
+.barra{display:flex;align-items:center;gap:16px;padding:18px 32px}
+.marca{display:flex;align-items:center;gap:10px;font-weight:620;font-size:19px;letter-spacing:-.01em;text-decoration:none}
+.marca img{width:26px;height:26px}
+.sistema{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--gris)}
+.punto{width:7px;height:7px;border-radius:50%;background:var(--gris-claro);flex:none}
+.punto.ok{background:var(--verde)} .punto.mal{background:var(--rojo)}
+
+main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:28px;padding:8px 32px 48px;max-width:1280px;margin:0 auto}
+
+.encargo{background:var(--blanco);border:1px solid var(--linea);border-radius:16px;padding:32px 36px 28px}
+h1{font-weight:600;font-size:30px;line-height:1.15;letter-spacing:-.015em;margin:0 0 8px;max-width:28ch}
+.intro{color:var(--gris);margin:0 0 22px;max-width:60ch}
+textarea#plan{display:block;width:100%;min-height:200px;resize:vertical;border:1px solid var(--linea);border-radius:var(--radio);background:var(--superficie);padding:16px 18px;font-size:16px;line-height:1.55;outline:none;transition:border-color .15s,background .15s}
+textarea#plan:focus{border-color:var(--cobalto);background:var(--blanco)}
+textarea#plan::placeholder{color:var(--gris-claro)}
+
+.campo{margin-top:22px}
+.campo>label,.etiqueta{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+.campo .opcional{font-weight:400;color:var(--gris)}
+.fila{display:flex;gap:8px}
+.entrada{flex:1;min-width:0;border:1px solid var(--linea);border-radius:var(--radio);background:var(--blanco);padding:10px 12px;outline:none}
+.entrada:focus{border-color:var(--cobalto)}
+.ayuda{font-size:13px;color:var(--gris);margin-top:6px}
+
+.boton{border:1px solid var(--linea);background:var(--blanco);border-radius:var(--radio);padding:10px 16px;font-weight:550;cursor:pointer;white-space:nowrap}
+.boton:hover{border-color:var(--tinta)}
+.boton.primario{background:var(--cobalto);border-color:var(--cobalto);color:#fff;padding:13px 22px;font-size:15px}
+.boton.primario:hover{background:var(--cobalto-hondo);border-color:var(--cobalto-hondo)}
+.boton:disabled{opacity:.5;cursor:default}
+.boton.pequeno{padding:6px 11px;font-size:13px}
+
+details.ajustes{margin-top:22px;border-top:1px solid var(--linea);padding-top:16px}
+details.ajustes summary{cursor:pointer;font-weight:600;font-size:14px;list-style:none;display:flex;align-items:center;gap:8px}
+details.ajustes summary::-webkit-details-marker{display:none}
+details.ajustes summary .resumen{font-weight:400;color:var(--gris)}
+details.ajustes summary svg{transition:transform .2s}
+details.ajustes[open] summary svg{transform:rotate(90deg)}
+.rejilla{display:grid;grid-template-columns:1fr 1fr;gap:20px 32px;margin-top:18px}
+.control output{float:right;font-weight:600;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--cobalto)}
+.segmentos{display:inline-flex;border:1px solid var(--linea);border-radius:var(--radio);padding:3px;background:var(--superficie)}
+.segmentos button{border:0;background:none;padding:6px 12px;border-radius:7px;cursor:pointer;color:var(--gris)}
+.segmentos button[aria-pressed=true]{background:var(--blanco);color:var(--tinta);box-shadow:0 0 0 1px var(--linea)}
+.casilla{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.casilla input{margin-top:4px;accent-color:var(--cobalto)}
+
+.acciones{display:flex;align-items:center;gap:16px;margin-top:28px}
+.acciones .atajo{font-size:13px;color:var(--gris)}
+.error{color:var(--rojo);font-size:14px;margin-top:12px;min-height:1em}
+
+aside h2{font-size:17px;font-weight:600;margin:6px 0 14px}
+.lista{display:flex;flex-direction:column;gap:2px}
+.colmena{display:block;padding:14px 16px;border-radius:12px;text-decoration:none;border:1px solid transparent}
+.colmena:hover{background:var(--superficie);border-color:var(--linea)}
+.colmena .obj{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:550;line-height:1.35}
+.colmena .meta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--gris);margin-top:6px;align-items:center}
+.colmena .estado{display:inline-flex;align-items:center;gap:6px;color:var(--tinta)}
+.colmena .botones{display:flex;gap:6px;margin-top:10px}
+.vacio{color:var(--gris);font-size:14px;padding:14px 16px;border:1px dashed var(--linea);border-radius:12px}
+
+dialog{border:1px solid var(--linea);border-radius:16px;padding:0;width:min(620px,92vw);color:var(--tinta);background:var(--blanco)}
+dialog::backdrop{background:rgba(24,32,46,.28)}
+.dlg-cab{padding:18px 22px 10px}
+.dlg-cab h3{margin:0 0 10px;font-size:18px}
+.ruta{display:flex;gap:8px}
+.carpetas{max-height:340px;overflow:auto;border-top:1px solid var(--linea);border-bottom:1px solid var(--linea);padding:6px}
+.carpetas button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:none;padding:8px 12px;border-radius:8px;cursor:pointer}
+.carpetas button:hover{background:var(--superficie)}
+.carpetas svg{flex:none;color:var(--gris)}
+.unidades{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.dlg-pie{display:flex;justify-content:flex-end;gap:8px;padding:14px 22px}
+
+.skills-cab{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px}
+.skills-cab .entrada{max-width:240px;padding:7px 10px;font-size:14px}
+.lista-skills{margin-top:12px;max-height:340px;overflow:auto;border:1px solid var(--linea);border-radius:var(--radio);background:var(--superficie)}
+.lista-skills h4{margin:0;padding:10px 14px 4px;font-size:12.5px;color:var(--gris);font-weight:600;position:sticky;top:0;background:var(--superficie)}
+.skill{display:flex;gap:10px;align-items:flex-start;padding:7px 14px;cursor:pointer}
+.skill:hover{background:var(--blanco)}
+.skill input{margin-top:3px;accent-color:var(--cobalto)}
+.skill b{font-weight:600;font-size:14px}
+.skill .d{display:block;font-size:12.5px;color:var(--gris);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.skill .quitar{margin-left:auto;border:0;background:none;color:var(--gris);cursor:pointer;font-size:12.5px;padding:2px 6px;border-radius:6px}
+.skill .quitar:hover{color:var(--rojo);background:var(--blanco)}
+.lista-skills.apagada{display:none}
+#buscar-skill{display:none}
+#d-skills.eligiendo #buscar-skill{display:block}
+
+/* tema: sodio y verdín */
+body{background:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97'%3E%3Cpath d='M28 0L56 16.2V48.6L28 64.8L0 48.6V16.2Z M28 64.8V97' fill='none' stroke='%23E8E2D4' stroke-opacity='.04' stroke-width='1'/%3E%3C/svg%3E"),
+  var(--papel);background-attachment:fixed}
+::selection{background:rgba(255,106,43,.35)}
+.barra{border-bottom:1px solid var(--linea);padding:14px 32px;margin-bottom:22px}
+.marca{font-weight:700;font-size:18px;line-height:1;letter-spacing:-.01em;gap:0}
+.marca::after{content:"";display:inline-block;width:7px;height:7px;background:var(--cobalto);margin-left:3px}
+.marca img{display:none}
+h1{font-weight:650;letter-spacing:-.02em;font-size:30px;line-height:1.15;max-width:none;margin-bottom:10px}
+aside h2,.dlg-cab h3{font-weight:600;font-size:16px}
+.control output{font-size:14px;font-weight:600;color:var(--cobalto)}
+.encargo{background:var(--superficie);border:0;border-radius:0;clip-path:polygon(0 0,calc(100% - 28px) 0,100% 28px,100% 100%,0 100%);border-top:2px solid var(--cobalto)}
+textarea#plan{background:#0A0C0D;border:1px solid var(--linea);border-radius:0}
+textarea#plan:focus,.entrada:focus{background:#0A0C0D;border-color:var(--cobalto);box-shadow:none}
+.entrada{background:#0A0C0D;border-radius:0}
+.boton{background:var(--blanco);border-color:var(--linea);border-radius:2px}
+.boton:hover{border-color:var(--tinta)}
+.boton.primario{background:var(--cobalto);border-color:var(--cobalto);color:#140803;font-weight:700;border-radius:0;clip-path:var(--chaflan);padding:14px 26px}
+.boton.primario:hover{background:var(--cobalto-hondo);border-color:var(--cobalto-hondo)}
+.segmentos{background:#0A0C0D;border-radius:2px}
+.segmentos button{border-radius:0}
+.segmentos button[aria-pressed=true]{background:var(--tinta);color:#0D1011;box-shadow:none;font-weight:600}
+input[type=range],.casilla input,.skill input{accent-color:var(--cobalto)}
+.punto{border-radius:0}
+.colmena{border-radius:0;border-left:2px solid transparent;padding:12px 14px}
+.colmena:hover{background:var(--superficie);border-color:transparent;border-left-color:var(--cobalto)}
+.colmena .obj{font-weight:600;font-size:15px;line-height:1.3}
+.colmena .estado .punto{width:6px;height:6px}
+.vacio{border-radius:0}
+.lista-skills{background:#0A0C0D;border-radius:0}
+.lista-skills h4{background:#0A0C0D;color:var(--laton)}
+.skill:hover{background:var(--superficie)}
+.skill .quitar:hover{background:var(--blanco)}
+details.ajustes,.campo#d-skills{border-color:var(--linea)}
+dialog{background:var(--superficie);border-color:var(--linea);border-radius:0;border-top:2px solid var(--cobalto)}
+dialog::backdrop{background:rgba(5,6,6,.75)}
+.carpetas button{border-radius:0}
+.carpetas button:hover{background:var(--blanco)}
+@media (max-width:960px){main{grid-template-columns:1fr}.rejilla{grid-template-columns:1fr}.encargo{padding:24px 20px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="barra">
+  <a class="marca" href="/">colmena</a>
+  <div class="sistema" id="sistema"><span class="punto"></span><span>Comprobando Claude Code…</span></div>
+</header>
+
+<main>
+  <section class="encargo">
+    <h1>¿Qué quieres que haga la colmena?</h1>
+    <p class="intro">Descríbelo como se lo contarías a un equipo. El orquestador organizará los grupos, repartirá el trabajo y te preguntará lo que necesite por el chat.</p>
+
+    <textarea id="plan" placeholder="Por ejemplo: crea una API de tareas en Python con FastAPI, con tests y un README que explique cómo arrancarla." aria-label="Objetivo"></textarea>
+
+    <div class="campo">
+      <label for="proyecto">Carpeta del proyecto <span class="opcional">(opcional)</span></label>
+      <div class="fila">
+        <input class="entrada" id="proyecto" placeholder="Sin carpeta: el resultado será un documento" spellcheck="false">
+        <button class="boton" id="elegir" type="button">Elegir…</button>
+      </div>
+      <div class="ayuda">Con carpeta, la colmena crea o modifica archivos en ella. Si no existe, se crea.</div>
+    </div>
+
+    <div class="campo" id="d-skills">
+      <span class="etiqueta">Skills <span class="opcional" id="resumen-skills"></span></span>
+      <div class="skills-cab" style="margin-top:4px">
+        <div class="segmentos" data-campo="modo_skills">
+          <button type="button" data-v="todas">Todas</button><button type="button" data-v="elegir">Elegir</button>
+        </div>
+        <input class="entrada" id="buscar-skill" placeholder="Buscar" aria-label="Buscar skill">
+        <button class="boton pequeno" id="b-subir" type="button">Añadir skill…</button>
+        <input type="file" id="f-skill" accept=".zip,.skill,.md" hidden>
+      </div>
+      <div class="ayuda">Las mismas de tu Claude Code, incluidas las sincronizadas desde claude.ai. El orquestador decide si algún nodo necesita alguna y a quién dársela.</div>
+      <div class="lista-skills" id="lista-skills"><div class="ayuda" style="padding:12px 14px">Cargando tus skills…</div></div>
+      <div class="ayuda" id="nota-skill"></div>
+    </div>
+
+    <details class="ajustes" id="ajustes">
+      <summary>
+        <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+        Ajustes <span class="resumen" id="resumen-ajustes"></span>
+      </summary>
+      <div class="rejilla">
+        <div class="control">
+          <label class="etiqueta" for="max_nodos">Tamaño máximo <output id="o-nodos"></output></label>
+          <input type="range" id="max_nodos" min="2" max="16" step="1">
+          <div class="ayuda">Nodos que el orquestador puede crear. Más nodos, más cuota.</div>
+        </div>
+        <div class="control">
+          <label class="etiqueta" for="max_paralelo">Sesiones a la vez <output id="o-paralelo"></output></label>
+          <input type="range" id="max_paralelo" min="1" max="6" step="1">
+          <div class="ayuda">Con el plan Pro, 2 es lo prudente.</div>
+        </div>
+        <div class="control">
+          <span class="etiqueta">Modelo del orquestador</span>
+          <div class="segmentos" data-campo="modelo_orquestador">
+            <button type="button" data-v="haiku">Haiku</button><button type="button" data-v="sonnet">Sonnet</button><button type="button" data-v="opus">Opus</button>
+          </div>
+          <div class="ayuda">Opus diseña mejor la organización, pero gasta más.</div>
+        </div>
+        <div class="control">
+          <span class="etiqueta">Cuando un nodo necesite permiso</span>
+          <div class="segmentos" data-campo="permisos">
+            <button type="button" data-v="preguntar">Preguntarme</button><button type="button" data-v="denegar">Denegarlo</button>
+          </div>
+        </div>
+        <label class="casilla">
+          <input type="checkbox" id="opus_agentes">
+          <span><b>Opus en los agentes</b><br><span class="ayuda" style="margin:0">Desactivado, los agentes trabajan en Sonnet o Haiku aunque el orquestador pida Opus. Opus gasta la cuota mucho más rápido.</span></span>
+        </label>
+        <label class="casilla">
+          <input type="checkbox" id="ahorro">
+          <span><b>Ahorro de tokens</b><br><span class="ayuda" style="margin:0">Turnos más cortos, lectura por fragmentos y sesiones que se renuevan con una nota de relevo. Más lento, mucho más barato.</span></span>
+        </label>
+        <label class="casilla">
+          <input type="checkbox" id="respuesta_inmediata">
+          <span><b>Respuesta inmediata</b><br><span class="ayuda" style="margin:0">Si el orquestador está ocupado cuando le escribes, una copia suya te contesta al momento.</span></span>
+        </label>
+        <label class="casilla">
+          <input type="checkbox" id="simulado">
+          <span><b>Ensayo</b><br><span class="ayuda" style="margin:0">Usa un Claude simulado para probar sin gastar cuota.</span></span>
+        </label>
+      </div>
+    </details>
+
+
+    <div class="acciones">
+      <button class="boton primario" id="lanzar" type="button">Lanzar colmena</button>
+      <span class="atajo">Ctrl + Enter</span>
+    </div>
+    <div class="error" id="error" role="alert"></div>
+  </section>
+
+  <aside>
+    <h2>Tus colmenas</h2>
+    <div class="lista" id="lista"><div class="vacio">Cargando…</div></div>
+  </aside>
+</main>
+
+<dialog id="dlg">
+  <div class="dlg-cab">
+    <h3>Elegir carpeta</h3>
+    <div class="ruta"><input class="entrada" id="dlg-ruta" spellcheck="false"><button class="boton" id="dlg-ir" type="button">Ir</button></div>
+    <div class="unidades" id="dlg-unidades"></div>
+  </div>
+  <div class="carpetas" id="dlg-lista"></div>
+  <div class="dlg-pie">
+    <button class="boton" id="dlg-cancelar" type="button">Cancelar</button>
+    <button class="boton primario" id="dlg-usar" type="button" style="padding:10px 16px">Usar esta carpeta</button>
+  </div>
+</dialog>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const h=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;};
+const AJ={max_nodos:8,max_paralelo:2,modelo_orquestador:"sonnet",permisos:"preguntar",simulado:false,respuesta_inmediata:true,ahorro:true,opus_agentes:false,modo_skills:"todas",skills_elegidas:[]};
+let SKILLS=[];
+const FASE={"diseño":["Diseñando","#FF6A2B"],marcha:["En marcha","#FF6A2B"],pausa:["En pausa por límite de uso","#FFD23F"],esperando:["Esperando instrucciones","#6FC8B8"],final:["Entregada","#6FC8B8"],detenido:["Detenida","#5E6460"],error:["Con errores","#FF4F4F"]};
+let inicioCarpetas="";
+
+function guardar(){ try{ localStorage.setItem("colmena.ajustes",JSON.stringify(AJ)); }catch(_){} }
+function cargarAjustes(def){ Object.assign(AJ,{max_nodos:def.max_nodos,max_paralelo:def.max_paralelo,modelo_orquestador:def.modelo_orquestador,permisos:def.permisos});
+  try{ Object.assign(AJ,JSON.parse(localStorage.getItem("colmena.ajustes")||"{}")); }catch(_){}
+  $("#max_nodos").value=AJ.max_nodos; $("#max_paralelo").value=AJ.max_paralelo; $("#simulado").checked=!!AJ.simulado;
+  $("#respuesta_inmediata").checked=AJ.respuesta_inmediata!==false; $("#ahorro").checked=AJ.ahorro!==false; $("#opus_agentes").checked=!!AJ.opus_agentes; pintarAjustes(); }
+function pintarAjustes(){
+  $("#o-nodos").textContent=AJ.max_nodos; $("#o-paralelo").textContent=AJ.max_paralelo;
+  document.querySelectorAll(".segmentos").forEach(s=>s.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(AJ[s.dataset.campo]===b.dataset.v))));
+  const mod={haiku:"Haiku",sonnet:"Sonnet",opus:"Opus"}[AJ.modelo_orquestador];
+  $("#resumen-ajustes").textContent=`hasta ${AJ.max_nodos} nodos, ${AJ.max_paralelo} a la vez, orquestador ${mod}${AJ.ahorro===false?", sin ahorro":", ahorro de tokens"}${AJ.opus_agentes?", Opus en agentes":""}${AJ.respuesta_inmediata===false?"":", respuesta inmediata"}${AJ.simulado?", ensayo":""}`;
+  const elegidas=AJ.skills_elegidas.filter(n=>SKILLS.some(s=>s.nombre===n)).length;
+  $("#resumen-skills").textContent=AJ.modo_skills==="todas"?(SKILLS.length?`(las ${SKILLS.length} disponibles)`:""):`(${elegidas} elegida${elegidas===1?"":"s"} de ${SKILLS.length})`;
+  const l=$("#lista-skills"); if(l) l.classList.toggle("apagada",AJ.modo_skills==="todas");
+  const d=$("#d-skills"); if(d) d.classList.toggle("eligiendo",AJ.modo_skills==="elegir");
+}
+$("#max_nodos").oninput=e=>{AJ.max_nodos=+e.target.value;pintarAjustes();guardar();};
+$("#max_paralelo").oninput=e=>{AJ.max_paralelo=+e.target.value;pintarAjustes();guardar();};
+$("#simulado").onchange=e=>{AJ.simulado=e.target.checked;pintarAjustes();guardar();};
+$("#respuesta_inmediata").onchange=e=>{AJ.respuesta_inmediata=e.target.checked;pintarAjustes();guardar();};
+$("#ahorro").onchange=e=>{AJ.ahorro=e.target.checked;pintarAjustes();guardar();};
+$("#opus_agentes").onchange=e=>{AJ.opus_agentes=e.target.checked;pintarAjustes();guardar();};
+
+/* skills */
+let errorSkills="";
+async function cargarSkills(refrescar){
+  const l=$("#lista-skills"); errorSkills="";
+  if(!SKILLS.length){ l.replaceChildren(h("div","ayuda","Leyendo tus skills de Claude Code… la primera vez puede tardar unos segundos.")); l.firstChild.style.padding="12px 14px"; }
+  const q=new URLSearchParams(); const pr=$("#proyecto").value.trim(); if(pr) q.set("proyecto",pr); if(refrescar) q.set("refrescar","1");
+  try{ const r=await fetch("/api/skills?"+q); const d=await r.json(); if(!r.ok) throw new Error(d.error||"error desconocido"); SKILLS=d.skills; }
+  catch(e){ errorSkills=e.message; }
+  pintarSkills(); pintarAjustes();
+}
+function pintarSkills(){
+  const l=$("#lista-skills"), q=$("#buscar-skill").value.trim().toLowerCase(); l.replaceChildren();
+  const visibles=SKILLS.filter(s=>!q||s.nombre.toLowerCase().includes(q)||(s.descripcion||"").toLowerCase().includes(q));
+  if(!visibles.length){
+    const m=h("div","ayuda",errorSkills||(SKILLS.length?"Ninguna coincide con la búsqueda.":"No he encontrado skills. Abre Claude Code una vez para que se sincronicen."));
+    m.style.padding="12px 14px"; l.appendChild(m);
+    if(!SKILLS.length){ const r=h("button","boton pequeno","Volver a leer"); r.type="button"; r.style.margin="0 14px 12px"; r.onclick=()=>cargarSkills(true); l.appendChild(r); }
+    return; }
+  const orden=["Biblioteca de Colmena","claude.ai","Claude Code"];
+  const grupos=[...new Set(visibles.map(s=>s.origen))].sort((a,b)=>((orden.indexOf(a)+1)||9)-((orden.indexOf(b)+1)||9)||a.localeCompare(b));
+  for(const g of grupos){
+    l.appendChild(h("h4",null,g==="Claude Code"?"Incluidas en Claude Code y tuyas":g));
+    for(const s of visibles.filter(x=>x.origen===g)){
+      const fila=h("label","skill"), c=h("input"); c.type="checkbox"; c.checked=AJ.skills_elegidas.includes(s.nombre);
+      c.onchange=()=>{ AJ.skills_elegidas=c.checked?[...new Set([...AJ.skills_elegidas,s.nombre])]:AJ.skills_elegidas.filter(n=>n!==s.nombre); pintarAjustes(); guardar(); };
+      const t=h("span"); t.append(h("b",null,s.nombre)); if(s.descripcion) t.append(h("span","d",s.descripcion));
+      fila.append(c,t);
+      if(s.origen==="Biblioteca de Colmena"){ const x=h("button","quitar","Quitar"); x.type="button";
+        x.onclick=async e=>{ e.preventDefault(); await fetch("/api/skills/"+encodeURIComponent(s.nombre),{method:"DELETE"}); cargarSkills(); }; fila.append(x); }
+      l.appendChild(fila);
+    }
+  }
+}
+$("#buscar-skill").oninput=pintarSkills;
+$("#proyecto").addEventListener("change",cargarSkills);
+$("#b-subir").onclick=()=>$("#f-skill").click();
+$("#f-skill").onchange=async e=>{
+  const f=e.target.files[0]; if(!f) return; const nota=$("#nota-skill"); nota.style.color=""; nota.textContent="Añadiendo "+f.name+"…";
+  const buf=new Uint8Array(await f.arrayBuffer()); let bin=""; for(let i=0;i<buf.length;i+=0x8000) bin+=String.fromCharCode.apply(null,buf.subarray(i,i+0x8000));
+  try{ const r=await fetch("/api/skills",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({archivo:f.name,datos:btoa(bin)})});
+    const d=await r.json(); if(!r.ok) throw new Error(d.error);
+    nota.textContent=`Añadida como ${d.nombre}.`; if(!AJ.skills_elegidas.includes(d.nombre)) AJ.skills_elegidas.push(d.nombre); guardar(); await cargarSkills();
+  }catch(err){ nota.style.color="var(--rojo)"; nota.textContent="No se pudo añadir: "+err.message; }
+  e.target.value="";
+};
+document.querySelectorAll(".segmentos").forEach(s=>s.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;AJ[s.dataset.campo]=b.dataset.v;pintarAjustes();guardar();}));
+
+async function sistema(){
+  try{
+    const r=await (await fetch("/api/sistema")).json(); inicioCarpetas=r.inicio; cargarAjustes(r.por_defecto);
+    const s=$("#sistema"); s.replaceChildren();
+    const p=h("span","punto "+(r.claude.ruta?"ok":"mal"));
+    s.append(p,h("span",null,r.claude.ruta?`Claude Code ${r.claude.version||""} listo`:"No encuentro Claude Code: instálalo e inicia sesión con «claude»"));
+  }catch(_){ $("#sistema").lastChild.textContent="Sin conexión con Colmena"; }
+}
+
+function hace(ts){ const s=Date.now()/1000-ts; if(s<60)return"hace un momento"; if(s<3600)return`hace ${Math.round(s/60)} min`; if(s<86400)return`hace ${Math.round(s/3600)} h`;
+  return new Date(ts*1000).toLocaleDateString("es-ES",{day:"numeric",month:"short"}); }
+
+async function lista(){
+  let datos=[]; try{ datos=await (await fetch("/api/ejecuciones")).json(); }catch(_){}
+  const l=$("#lista"); l.replaceChildren();
+  if(!datos.length){ l.appendChild(h("div","vacio","Aún no has lanzado ninguna colmena. Escribe un objetivo y pulsa Lanzar.")); return; }
+  for(const c of datos){
+    const a=h("a","colmena"); a.href=`/e/${c.id}/`;
+    const obj=h("div","obj",c.titulo||c.objetivo||"Colmena sin título"); if(c.objetivo&&c.objetivo!==c.titulo) a.title=c.objetivo;
+    a.appendChild(obj);
+    const m=h("div","meta");
+    const [txt,col]=c.activa?(FASE[c.fase]||FASE.marcha):(c.fase==="final"||c.fase==="esperando"?FASE.final:c.resultado?FASE.final:FASE.detenido);
+    const est=h("span","estado"); const pt=h("span","punto"); pt.style.background=col; est.append(pt,h("span",null,c.activa?txt:(txt==="Entregada"?"Entregada":"Parada")));
+    m.append(est);
+    if(c.proyecto) m.append(h("span",null,c.proyecto.split(/[\\/]/).filter(Boolean).pop()));
+    if(c.nodos) m.append(h("span",null,`${c.nodos} nodos`));
+    if(c.simulado) m.append(h("span",null,"ensayo"));
+    m.append(h("span",null,hace(c.ultimo)));
+    a.appendChild(m);
+    if(!c.activa){
+      const b=h("div","botones"); const r=h("button","boton pequeno","Retomar");
+      r.onclick=async ev=>{ev.preventDefault();r.disabled=true;const x=await fetch(`/api/ejecuciones/${c.id}/retomar`,{method:"POST"});if(x.ok)location.href=`/e/${c.id}/`;else{r.disabled=false;$("#error").textContent=(await x.json()).error;}};
+      b.appendChild(r); a.appendChild(b);
+    }
+    l.appendChild(a);
+  }
+}
+
+async function lanzar(){
+  const plan=$("#plan").value.trim();
+  if(!plan){ $("#error").textContent="Escribe primero qué quieres que haga la colmena."; $("#plan").focus(); return; }
+  $("#error").textContent=""; const b=$("#lanzar"); b.disabled=true; b.textContent="Lanzando…";
+  try{
+    const {modo_skills,skills_elegidas,...resto}=AJ;
+    if(modo_skills==="elegir"&&!skills_elegidas.length&&!confirm("No has elegido ninguna skill. ¿Lanzar la colmena sin skills?")){ b.disabled=false; b.textContent="Lanzar colmena"; return; }
+    const r=await fetch("/api/lanzar",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({plan,proyecto:$("#proyecto").value.trim()||null,...resto,skills:modo_skills==="todas"?null:skills_elegidas})});
+    const d=await r.json(); if(!r.ok) throw new Error(d.error||"No se pudo lanzar");
+    location.href=`/e/${d.id}/`;
+  }catch(e){ $("#error").textContent=e.message; b.disabled=false; b.textContent="Lanzar colmena"; }
+}
+$("#lanzar").onclick=lanzar;
+document.addEventListener("keydown",e=>{ if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)) lanzar(); });
+
+/* selector de carpetas */
+const dlg=$("#dlg"); let rutaActual="";
+async function navegar(ruta){
+  const r=await (await fetch("/api/carpetas?ruta="+encodeURIComponent(ruta||""))).json();
+  rutaActual=r.ruta; $("#dlg-ruta").value=r.ruta;
+  const l=$("#dlg-lista"); l.replaceChildren();
+  const icono='<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4.5v8a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-6a1 1 0 0 0-1-1H8L6.5 3.5h-4a1 1 0 0 0-1 1z" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>';
+  if(r.padre){ const b=h("button"); b.innerHTML='<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>'; b.append("Subir un nivel"); b.onclick=()=>navegar(r.padre); l.appendChild(b); }
+  r.carpetas.forEach(n=>{ const b=h("button"); b.innerHTML=icono; b.append(n); b.onclick=()=>navegar(r.ruta.replace(/[\\/]$/,"")+(r.ruta.includes("\\")?"\\":"/")+n); l.appendChild(b); });
+  if(!r.carpetas.length) l.appendChild(h("div","ayuda","Esta carpeta no tiene subcarpetas.")).style.padding="8px 12px";
+  const u=$("#dlg-unidades"); u.replaceChildren(); r.unidades.forEach(x=>{ const b=h("button","boton pequeno",x); b.onclick=()=>navegar(x); u.appendChild(b); });
+}
+$("#elegir").onclick=()=>{ navegar($("#proyecto").value.trim()||inicioCarpetas); dlg.showModal(); };
+$("#dlg-ir").onclick=()=>navegar($("#dlg-ruta").value);
+$("#dlg-ruta").onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); navegar(e.target.value); } };
+$("#dlg-cancelar").onclick=()=>dlg.close();
+$("#dlg-usar").onclick=()=>{ $("#proyecto").value=rutaActual; dlg.close(); cargarSkills(); };
+
+sistema(); lista(); setInterval(lista,5000);
+cargarSkills();
+$("#plan").focus();
+</script>
+</body>
+</html>
